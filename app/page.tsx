@@ -3,7 +3,7 @@ import Image from "next/image";
 import { getAllBowls } from "@/lib/sanity";
 import TestimonialsCarousel from "@/components/TestimonialsCarousel";
 import DeliveryMarquee from "@/components/DeliveryMarquee";
-import HeroImageScroller from "@/components/HeroImageScroller";
+import HeroImageScroller, { HeroCopy, type HeroSlide } from "@/components/HeroImageScroller";
 import HomeMenuCarousel from "@/components/HomeMenuCarousel";
 
 const SEEN_AROUND_IMAGES = [
@@ -15,7 +15,12 @@ const SEEN_AROUND_IMAGES = [
   "/seen-around-6.webp",
 ];
 
-const HERO_IMAGES = [
+const HERO_IMAGES: HeroSlide[] = [
+  {
+    src: "/holiday-desserts-banner.webp",
+    alt: "Happy Holidays and a Healthy New Year: our special dessert collection of Tiramisu, Strawberry and Lotus Biscoff Greek yogurt cheesecakes",
+    promo: { href: "/menu" },
+  },
   { src: "/hero-scroll-1.png", alt: "Fresh yoghurt bowl with dragon fruit, blueberries, pomegranate, mango, and granola" },
   { src: "/hero-scroll-2.png", alt: "Fresh ingredients used in Nutravoe bowls: yoghurt, berries, mango, nuts, and honey" },
 ];
@@ -30,7 +35,8 @@ export default async function HomePage() {
         <div className="px-4 md:hidden">
           <div className="relative overflow-hidden rounded-[28px] shadow-[0_24px_60px_rgba(62,48,32,0.18)]">
             <div className="relative aspect-[1.18/1] min-h-[320px]">
-              <HeroImageScroller images={HERO_IMAGES} intervalMs={3000} priority />
+              <HeroImageScroller images={HERO_IMAGES} intervalMs={3000} promoIntervalMs={5000} priority channel="mobile" />
+              <HeroCopy channel="mobile" className="absolute inset-0">
               <div
                 className="absolute inset-0"
                 style={{
@@ -74,13 +80,15 @@ export default async function HomePage() {
                   </Link>
                 </div>
               </div>
+              </HeroCopy>
             </div>
           </div>
         </div>
 
         <div className="relative hidden min-h-[400px] flex-col md:flex lg:min-h-[440px]">
-          <div className="absolute inset-x-0 bottom-0 top-[-64px] z-[-1] overflow-hidden" aria-hidden="true">
-            <HeroImageScroller images={HERO_IMAGES} intervalMs={3000} priority />
+          <div className="absolute inset-x-0 bottom-0 top-[-64px] z-0 overflow-hidden">
+            <HeroImageScroller images={HERO_IMAGES} intervalMs={3000} promoIntervalMs={5000} priority channel="desktop" />
+            <HeroCopy channel="desktop" className="absolute inset-0">
             <div
               className="absolute inset-0"
               style={{
@@ -94,9 +102,10 @@ export default async function HomePage() {
                 background: "linear-gradient(to top, rgba(62,48,32,0.42) 0%, transparent 26%)",
               }}
             />
+            </HeroCopy>
           </div>
 
-          <div className="relative z-10 flex min-h-0 flex-1 flex-col justify-end px-6 pb-24 pt-10 lg:px-16">
+          <HeroCopy channel="desktop" className="relative z-10 flex min-h-0 flex-1 flex-col justify-end px-6 pb-24 pt-10 lg:px-16">
             <div className="mx-auto w-full max-w-7xl">
               <div className="max-w-2xl">
                 <h1
@@ -128,7 +137,7 @@ export default async function HomePage() {
                 </div>
               </div>
             </div>
-          </div>
+          </HeroCopy>
         </div>
 
         <div
@@ -247,24 +256,6 @@ export default async function HomePage() {
       </section>
 
       <DeliveryMarquee variant="dark" />
-
-      <section className="px-5 pt-8 md:px-6 md:pt-14 lg:px-16" aria-label="Holiday dessert collection">
-        <div className="mx-auto max-w-7xl">
-          <Link
-            href="/menu"
-            className="block overflow-hidden rounded-[20px] shadow-[0_18px_44px_rgba(62,48,32,0.16)] transition-transform hover:scale-[1.005] md:rounded-[28px]"
-          >
-            <Image
-              src="/holiday-desserts-banner.webp"
-              alt="Happy Holidays and a Healthy New Year: our special dessert collection of Tiramisu, Strawberry and Lotus Biscoff Greek yogurt cheesecakes"
-              width={1774}
-              height={887}
-              sizes="(min-width: 1280px) 1280px, 100vw"
-              className="h-auto w-full"
-            />
-          </Link>
-        </div>
-      </section>
 
       <section className="px-5 py-12 md:px-6 md:py-20 lg:px-16">
         <div className="mx-auto max-w-7xl">
