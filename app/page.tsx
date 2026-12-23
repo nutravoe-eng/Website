@@ -248,6 +248,24 @@ export default async function HomePage() {
 
       <DeliveryMarquee variant="dark" />
 
+      <section className="px-5 pt-8 md:px-6 md:pt-14 lg:px-16" aria-label="Holiday dessert collection">
+        <div className="mx-auto max-w-7xl">
+          <Link
+            href="/menu"
+            className="block overflow-hidden rounded-[20px] shadow-[0_18px_44px_rgba(62,48,32,0.16)] transition-transform hover:scale-[1.005] md:rounded-[28px]"
+          >
+            <Image
+              src="/holiday-desserts-banner.webp"
+              alt="Happy Holidays and a Healthy New Year: our special dessert collection of Tiramisu, Strawberry and Lotus Biscoff Greek yogurt cheesecakes"
+              width={1774}
+              height={887}
+              sizes="(min-width: 1280px) 1280px, 100vw"
+              className="h-auto w-full"
+            />
+          </Link>
+        </div>
+      </section>
+
       <section className="px-5 py-12 md:px-6 md:py-20 lg:px-16">
         <div className="mx-auto max-w-7xl">
           <div className="mb-6 flex items-end justify-between gap-4 md:mb-8">
