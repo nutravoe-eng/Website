@@ -9,8 +9,9 @@ export type HeroSlide = {
   alt: string;
   /**
    * A promo banner that carries its own text (e.g. a seasonal poster).
-   * It is shown whole (not cropped) over a blurred copy of itself, links to
-   * `href`, and the hero's own headline and buttons fade out while it shows.
+   * It fills the hero like the other slides (kept near the top so its title
+   * stays visible), links to `href`, and the hero's own headline and buttons
+   * fade out while it shows.
    */
   promo?: { href: string };
 };
@@ -67,21 +68,14 @@ export default function HeroImageScroller({
             aria-hidden={!active}
           >
             {img.promo ? (
-              <Link href={img.promo.href} className="absolute inset-0 block bg-[#1e1712]" tabIndex={active ? 0 : -1}>
-                <Image
-                  src={img.src}
-                  alt=""
-                  fill
-                  aria-hidden="true"
-                  className="scale-110 object-cover opacity-60 blur-2xl"
-                  sizes="100vw"
-                />
+              <Link href={img.promo.href} className="absolute inset-0 block" tabIndex={active ? 0 : -1}>
                 <Image
                   src={img.src}
                   alt={img.alt}
                   fill
                   priority={priority && i === 0}
-                  className="object-contain"
+                  className="h-full w-full object-cover"
+                  style={{ objectPosition: "center 10%" }}
                   sizes="100vw"
                 />
               </Link>
