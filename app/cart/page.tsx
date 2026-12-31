@@ -26,6 +26,7 @@ import {
   formatCalendarSlotLabel,
   formatDateLabel,
   getAsapSlot,
+  getTodayClosingDisplay,
   getIstDateIso,
   getNowIst,
   getSlotAvailabilityForDate,
@@ -663,7 +664,7 @@ export default function CartPage() {
                     className={`rounded-xl border px-3 py-3 text-left transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${deliveryMode === "asap" ? "border-sage bg-sage/8" : "border-black/10 bg-[#F9F8F6]"}`}
                   >
                     <p className="font-body text-[13px] font-bold text-ink">In 60 min</p>
-                    <p className="font-body text-[11px] text-stone">{asapSlot ? asapSlot.label : "7 AM–7 PM only"}</p>
+                    <p className="font-body text-[11px] text-stone">{asapSlot ? asapSlot.label : `7 AM–${getTodayClosingDisplay(nowIst)} only`}</p>
                   </button>
                   <button
                     type="button"
@@ -1036,7 +1037,7 @@ export default function CartPage() {
                       >
                         <p className="font-body text-[13px] font-bold text-ink">Delivery in 60 min</p>
                         <p className="font-body text-[11px] text-stone">
-                          {asapSlot ? `Next slot: ${asapSlot.label}` : "Available 7:00 AM–3:00 PM only"}
+                          {asapSlot ? `Next slot: ${asapSlot.label}` : `Available 7 AM–${getTodayClosingDisplay(nowIst)} only`}
                         </p>
                       </button>
                       <button
@@ -1355,7 +1356,7 @@ export default function CartPage() {
               <div className="mx-3 mt-2.5 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 flex gap-2 items-start shrink-0">
                 <svg className="text-amber-500 shrink-0 mt-0.5" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
                 <p className="font-body text-[11px] text-amber-800 leading-relaxed">
-                  Same-day orders close at <strong>7 PM</strong>. Next-day slots open from <strong>7 AM</strong>.
+                  Same-day orders close at <strong>{getTodayClosingDisplay(nowIst)}</strong>. Next-day slots open from <strong>7 AM</strong>.
                 </p>
               </div>
 
