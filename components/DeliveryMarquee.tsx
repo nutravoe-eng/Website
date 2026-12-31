@@ -2,16 +2,16 @@
 // and at the top of the cart page (above cart items).
 // Animation defined in styles/globals.css as @keyframes marquee.
 
-import { BUSINESS_HOURS } from "@/lib/delivery-policy";
+import TodayClosingTime from "@/components/TodayClosingTime";
 
 const ITEMS = [
   {
     icon: "⚡",
-    text: `Delivery in 60 min is available from ${BUSINESS_HOURS.displayWindow}`,
+    text: "Delivery in 60 min is available from 7 AM–",
   },
   {
     icon: "🚚",
-    text: `We deliver across Bangalore daily, any time between ${BUSINESS_HOURS.displayWindow}`,
+    text: "We deliver across Bangalore daily, any time between 7 AM–",
   },
 ];
 
@@ -68,7 +68,7 @@ export default function DeliveryMarquee({ variant = "light" }: DeliveryMarqueePr
             }`}
           >
             <span className="text-[14px]" aria-hidden="true">{item.icon}</span>
-            {item.text}
+            <span>{item.text}<TodayClosingTime /></span>
             <span
               className={`mx-4 text-[10px] ${
                 isDark ? "text-sage-dark/55" : "text-black/15"

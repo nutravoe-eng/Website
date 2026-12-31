@@ -41,7 +41,44 @@ export const DELIVERY_POLICY_CONSTANTS = {
   tomorrowEarliestHour: BUSINESS_HOURS.firstSlotHour,
 };
 
-const SLOT_HOUR_COUNT = BUSINESS_HOURS.lastHourExclusive - BUSINESS_HOURS.firstSlotHour;
+/**
+ * One-off late closings, keyed by IST date. Same-day orders are accepted until
+ * `orderCutoffIso`; the final delivery slot starts at `lastSlotHour`.
+ * Entries stop applying by themselves once their date/time has passed.
+ */
+const EXTENDED_HOURS: Record<
+  string,
+  { orderCutoffIso: string; lastSlotHour: number; cutoffDisplay: string }
+> = {
+  "2026-12-31": {
+    orderCutoffIso: "2026-12-31T22:30:00+05:30",
+    lastSlotHour: 22,
+    cutoffDisplay: "10:30 PM",
+  },
+};
+
+/** Exclusive end hour of the delivery slots on a given IST date. */
+function lastHourExclusiveFor(dateIso: string): number {
+  const extended = EXTENDED_HOURS[dateIso];
+  return extended ? extended.lastSlotHour + 1 : BUSINESS_HOURS.lastHourExclusive;
+}
+
+/** First slot hour still orderable today, or null once same-day ordering has closed. */
+function firstOpenHourToday(nowIst: Date): number | null {
+  const todayIso = getIstDateIso(nowIst);
+  const nextHour = Math.max(BUSINESS_HOURS.firstSlotHour, getIstHour(nowIst) + 1);
+  const extended = EXTENDED_HOURS[todayIso];
+  if (extended) {
+    if (nowIst.getTime() >= new Date(extended.orderCutoffIso).getTime()) return null;
+    return Math.min(nextHour, extended.lastSlotHour);
+  }
+  return nextHour < BUSINESS_HOURS.lastHourExclusive ? nextHour : null;
+}
+
+/** Closing time to show customers today, e.g. "7 PM" ("10:30 PM" on an extended day). */
+export function getTodayClosingDisplay(nowIst: Date = getNowIst()): string {
+  return EXTENDED_HOURS[getIstDateIso(nowIst)]?.cutoffDisplay ?? BUSINESS_HOURS.sameDayCutoffDisplay;
+}
 
 export interface GeneratedSlot {
   label: string;
@@ -115,20 +152,12 @@ export function generateScheduledSlotsWithOptions(
   options: { ignoreBlackout?: boolean; ignoreDisabled?: boolean } = {},
 ): GeneratedSlot[] {
   const slots: GeneratedSlot[] = [];
-  const currentHour = getIstHour(nowIst);
   const todayIso = getIstDateIso(nowIst);
   const tomorrowIso = addDays(todayIso, 1);
 
-  if (currentHour < DELIVERY_POLICY_CONSTANTS.sameDayCutoffHour) {
-    const todayStartHour =
-      currentHour < DELIVERY_POLICY_CONSTANTS.asapOpenHour
-        ? DELIVERY_POLICY_CONSTANTS.firstSameDaySlotHour
-        : currentHour + 1;
-    for (
-      let hour = Math.max(DELIVERY_POLICY_CONSTANTS.firstSameDaySlotHour, todayStartHour);
-      hour < DELIVERY_POLICY_CONSTANTS.lastDeliveryHour;
-      hour += 1
-    ) {
+  const todayStartHour = firstOpenHourToday(nowIst);
+  if (todayStartHour !== null) {
+    for (let hour = todayStartHour; hour < lastHourExclusiveFor(todayIso); hour += 1) {
       if (!options.ignoreBlackout && isBlockedByBlackout(policy, todayIso, hour)) continue;
       if (!options.ignoreDisabled && isDisabled(policy, todayIso, hour)) continue;
       slots.push({
@@ -139,7 +168,7 @@ export function generateScheduledSlotsWithOptions(
   }
 
   const tomorrowStartHour = DELIVERY_POLICY_CONSTANTS.tomorrowEarliestHour;
-  for (let hour = tomorrowStartHour; hour < DELIVERY_POLICY_CONSTANTS.lastDeliveryHour; hour += 1) {
+  for (let hour = tomorrowStartHour; hour < lastHourExclusiveFor(tomorrowIso); hour += 1) {
     if (!options.ignoreBlackout && isBlockedByBlackout(policy, tomorrowIso, hour)) continue;
     if (!options.ignoreDisabled && isDisabled(policy, tomorrowIso, hour)) continue;
     slots.push({
@@ -155,13 +184,12 @@ export function getAsapSlot(policy: DeliveryPolicy, nowIst: Date = getNowIst()):
   const currentHour = getIstHour(nowIst);
   if (
     !policy.asapEnabled ||
-    currentHour < DELIVERY_POLICY_CONSTANTS.asapOpenHour ||
-    currentHour >= DELIVERY_POLICY_CONSTANTS.sameDayCutoffHour
+    currentHour < DELIVERY_POLICY_CONSTANTS.asapOpenHour
   ) {
     return null;
   }
-  const startHour = Math.max(DELIVERY_POLICY_CONSTANTS.firstSameDaySlotHour, currentHour + 1);
-  if (startHour >= DELIVERY_POLICY_CONSTANTS.lastDeliveryHour) return null;
+  const startHour = firstOpenHourToday(nowIst);
+  if (startHour === null) return null;
   const todayIso = getIstDateIso(nowIst);
   if (isBlockedByBlackout(policy, todayIso, startHour) || isDisabled(policy, todayIso, startHour)) {
     return null;
@@ -220,17 +248,19 @@ export function getSlotAvailabilityForDate(
   nowIst: Date = getNowIst(),
 ): { hour: number; available: boolean }[] {
   const todayIso = getIstDateIso(nowIst);
+  const slotHourCount = lastHourExclusiveFor(dateIso) - BUSINESS_HOURS.firstSlotHour;
   if (dateIso < todayIso) {
-    return Array.from({ length: SLOT_HOUR_COUNT }, (_, i) => i + BUSINESS_HOURS.firstSlotHour).map((hour) => ({
+    return Array.from({ length: slotHourCount }, (_, i) => i + BUSINESS_HOURS.firstSlotHour).map((hour) => ({
       hour,
       available: false,
     }));
   }
   const isToday = dateIso === todayIso;
-  const cutoff = isToday ? getIstHour(nowIst) + 1 : BUSINESS_HOURS.firstSlotHour;
-  return Array.from({ length: SLOT_HOUR_COUNT }, (_, i) => i + BUSINESS_HOURS.firstSlotHour).map((hour) => {
+  const firstOpenHour = isToday ? firstOpenHourToday(nowIst) : BUSINESS_HOURS.firstSlotHour;
+  return Array.from({ length: slotHourCount }, (_, i) => i + BUSINESS_HOURS.firstSlotHour).map((hour) => {
     const available =
-      hour >= (isToday ? Math.max(BUSINESS_HOURS.firstSlotHour, cutoff) : BUSINESS_HOURS.firstSlotHour) &&
+      firstOpenHour !== null &&
+      hour >= firstOpenHour &&
       !isBlockedByBlackout(policy, dateIso, hour) &&
       !isDisabled(policy, dateIso, hour);
     return { hour, available };

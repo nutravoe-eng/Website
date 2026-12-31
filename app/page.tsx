@@ -3,6 +3,7 @@ import Image from "next/image";
 import { getAllBowls } from "@/lib/sanity";
 import TestimonialsCarousel from "@/components/TestimonialsCarousel";
 import DeliveryMarquee from "@/components/DeliveryMarquee";
+import TodayClosingTime from "@/components/TodayClosingTime";
 import HeroImageScroller, { HeroCopy, type HeroSlide } from "@/components/HeroImageScroller";
 import HomeMenuCarousel from "@/components/HomeMenuCarousel";
 
@@ -224,8 +225,8 @@ export default async function HomePage() {
                   <polyline points="12 6 12 12 16 14" />
                 </svg>
               ),
-              title: "Delivered 7 AM-7 PM",
-              sub: "Last same-day order by 7 PM",
+              title: "Delivery hours",
+              sub: <>7 AM-<TodayClosingTime /> today</>,
             },
           ].map(({ icon, title, sub }) => (
             <div
